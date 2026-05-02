@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brechas Étnicas · Ecuador 2014</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg:       #f7f7f5;
+  --white:    #ffffff;
+  --border:   #e8e6e1;
+  --text:     #1c1c1a;
+  --body:     #4a4a46;
+  --muted:    #9b9b95;
+  --accent:   #d4472a;
+  --blue:     #2563eb;
+  --green:    #16a34a;
+  --amber:    #d97706;
+
+  --c-mestizo:  #3b82f6;
+  --c-blanco:   #94a3b8;
+  --c-indigena: #f97316;
+  --c-afro:     #7c3aed;
+  --c-negro:    #1f2937;
+  --c-mulato:   #059669;
+  --c-montubio: #d97706;
+  --c-otro:     #db2777;
+
+  --shadow: 0 1px 4px rgba(0,0,0,0.07), 0 0 0 1px var(--border);
+  --radius: 12px;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 32px 36px 48px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1.5px solid var(--border);
+}
+.header-left h1 {
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--text);
+}
+.header-left h1 span { color: var(--accent); }
+.header-left p {
+  margin-top: 6px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  letter-spacing: 0.01em;
+}
+.source-pill {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 5px 14px;
+  font-size: 0.72rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.source-pill strong { color: var(--body); }
+
+.section-label {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.stat-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 22px 24px 20px;
+  position: relative;
+  overflow: hidden;
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  border-radius: 3px 0 0 3px;
+}
+.stat-card.s-red::before   { background: var(--accent); }
+.stat-card.s-blue::before  { background: var(--blue); }
+.stat-card.s-amber::before { background: var(--amber); }
+
+.stat-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.stat-num {
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--text);
+}
+.stat-num.c-red   { color: var(--accent); }
+.stat-num.c-blue  { color: var(--blue); }
+.stat-num.c-amber { color: var(--amber); }
+.stat-insight {
+  margin-top: 8px;
+  font-size: 0.75rem;
+  color: var(--body);
+  line-height: 1.4;
+}
+.stat-insight strong { color: var(--text); }
+
+.chart-row { display: grid; gap: 16px; margin-bottom: 20px; }
+.two-col { grid-template-columns: 1fr 1fr; }
+
+.chart-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 22px 24px 18px;
+}
+.chart-card.full { grid-column: 1 / -1; }
+
+.chart-title {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+.chart-sub {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-bottom: 18px;
+  line-height: 1.4;
+}
+.chart-box { position: relative; }
+.h230 { height: 230px; }
+.h200 { height: 200px; }
+.h170 { height: 170px; }
+
+.insight {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 12px;
+  background: #fff8f0;
+  border: 1px solid #f3d9c8;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 0.68rem;
+  color: #a84020;
+  line-height: 1.3;
+}
+.insight::before { content: '↗'; font-size: 0.8rem; }
+.insight.green { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+.insight.green::before { content: '●'; }
+.insight.neutral { background: #f8fafc; border-color: #e2e8f0; color: #475569; }
+.insight.neutral::before { content: '—'; }
+
+.binary-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.bin-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  text-align: center;
+}
+.bin-label {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.bin-ring { height: 90px; position: relative; margin: 0 auto; }
+.bin-num {
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-size: 1.6rem;
+  letter-spacing: -0.03em;
+  margin-top: 8px;
+  line-height: 1;
+}
+.bin-desc {
+  font-size: 0.68rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.leg { display:flex; align-items:center; gap:6px; font-size:0.68rem; color:var(--body); }
+.leg-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+
+footer {
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+footer p { font-size: 0.68rem; color: var(--muted); }
+.var-row { display:flex; gap:6px; flex-wrap:wrap; }
+.vtag {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 0.63rem;
+  color: var(--body);
+}
+
+@keyframes fadeUp {
+  from { opacity:0; transform: translateY(14px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+.anim { animation: fadeUp .5s ease both; }
+.anim-1 { animation-delay:.05s; }
+.anim-2 { animation-delay:.12s; }
+.anim-3 { animation-delay:.19s; }
+.anim-4 { animation-delay:.26s; }
+.anim-5 { animation-delay:.33s; }
+.anim-6 { animation-delay:.40s; }
+.anim-7 { animation-delay:.47s; }
+
+@media (max-width:900px) {
+  .stats-row { grid-template-columns: 1fr; }
+  .two-col   { grid-template-columns: 1fr; }
+  .binary-row{ grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header class="header anim">
+  <div class="header-left">
+    <h1>Mercado Laboral<br><span>Ecuatoriano</span> por Etnia</h1>
+    <p>Análisis de brechas salariales, acceso a liderazgo y retornos educativos</p>
+  </div>
+  <div class="source-pill"><strong>ENEMDU 2014</strong> · INEC Ecuador · N = 43,358</div>
+</header>
+
+<div class="section-label anim anim-1">Cifras principales</div>
+<div class="stats-row anim anim-2">
+
+  <div class="stat-card s-red">
+    <div class="stat-label">Brecha de jefaturas</div>
+    <div class="stat-num c-red">10×</div>
+    <p class="stat-insight">Un trabajador <strong>blanco</strong> (3.32%) tiene 10 veces más probabilidades de ser jefe que uno <strong>negro</strong> (0.32%)</p>
+  </div>
+
+  <div class="stat-card s-amber">
+    <div class="stat-label">Impuesto educativo</div>
+    <div class="stat-num c-amber">+1.4 años</div>
+    <p class="stat-insight">Un jefe <strong>montubio</strong> (16.43 a.) necesita 1.4 años más de estudio que un jefe <strong>blanco</strong> (15.05 a.) para el mismo cargo</p>
+  </div>
+
+  <div class="stat-card s-blue">
+    <div class="stat-label">Descuento al título</div>
+    <div class="stat-num c-blue">−47%</div>
+    <p class="stat-insight">Un profesional universitario <strong>montubio</strong> gana $638 vs $1,198 del <strong>blanco</strong> — mismo diploma, otro salario</p>
+  </div>
+
+</div>
+
+<div class="section-label anim anim-3">Techo de cristal etnográfico</div>
+<div class="chart-row anim anim-3">
+  <div class="chart-card">
+    <div class="chart-title">¿Quién llega a ser jefe?</div>
+    <div class="chart-sub">% de trabajadores que ocupan cargos directivos o gerenciales, por grupo étnico · Variable: <em>jefe</em></div>
+    <div class="chart-box h230"><canvas id="cTecho"></canvas></div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+      <span class="insight">Blancos: 3.32% · 2.5× más que Mestizos (1.31%)</span>
+      <span class="insight green">Grupo "Otro" lidera con 8.33% (n=12, muestra pequeña)</span>
+      <span class="insight neutral">Solo 2 personas negras son jefes en toda la muestra</span>
+    </div>
+  </div>
+</div>
+
+<div class="section-label anim anim-4">Capital humano y retornos</div>
+<div class="chart-row two-col anim anim-4">
+
+  <div class="chart-card">
+    <div class="chart-title">Sobre-calificación en jefaturas</div>
+    <div class="chart-sub">Años de escolaridad promedio de quienes <em>ya son jefes</em> · Variable: <em>escolaridad</em></div>
+    <div class="chart-box h200"><canvas id="cEsc"></canvas></div>
+    <span class="insight">Montubios (16.43 años) estudian más que Blancos (15.05) para el mismo rol directivo</span>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-title">¿Vale lo mismo el título?</div>
+    <div class="chart-sub">Ingreso mensual promedio · Solo universitarios (nivel_instruccion = 9) · Variable: <em>ingreso_laboral</em></div>
+    <div class="chart-box h200"><canvas id="cTitulo"></canvas></div>
+    <span class="insight">Brecha de $771 entre el ingreso más alto y más bajo con el mismo diploma</span>
+  </div>
+
+</div>
+
+<div class="section-label anim anim-5">Variables binarias</div>
+<div class="binary-row anim anim-5">
+
+  <div class="bin-card">
+    <div class="bin-label">Es Jefe / Directivo</div>
+    <div class="bin-ring"><canvas id="bJefe"></canvas></div>
+    <div class="bin-num" style="color:var(--accent)">1.20%</div>
+    <div class="bin-desc">Solo 1 de cada 83<br>trabajadores</div>
+  </div>
+
+  <div class="bin-card">
+    <div class="bin-label">Sexo Masculino</div>
+    <div class="bin-ring"><canvas id="bSexo"></canvas></div>
+    <div class="bin-num" style="color:var(--blue)">63.17%</div>
+    <div class="bin-desc">Hombres en la<br>muestra</div>
+  </div>
+
+  <div class="bin-card">
+    <div class="bin-label">Universitario</div>
+    <div class="bin-ring"><canvas id="bUniv"></canvas></div>
+    <div class="bin-num" style="color:var(--green)">19.36%</div>
+    <div class="bin-desc">Educación superior<br>o postgrado</div>
+  </div>
+
+  <div class="bin-card">
+    <div class="bin-label">Alto Ingreso</div>
+    <div class="bin-ring"><canvas id="bAlto"></canvas></div>
+    <div class="bin-num" style="color:var(--amber)">21.36%</div>
+    <div class="bin-desc">Gana más de<br>$600 / mes</div>
+  </div>
+
+</div>
+
+<div class="section-label anim anim-6">Distribución del ingreso</div>
+<div class="chart-row anim anim-6">
+  <div class="chart-card">
+    <div class="chart-title">Ingreso laboral promedio por etnia</div>
+    <div class="chart-sub">Ingreso mensual en USD · Toda la muestra · Variables: <em>ingreso_laboral</em> e <em>etnia</em> (autoidentificación, 8 grupos)</div>
+    <div class="chart-box h170"><canvas id="cIngreso"></canvas></div>
+    <div class="legend">
+      <div class="leg"><div class="leg-dot" style="background:var(--c-mestizo)"></div>Mestizo</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--c-blanco)"></div>Blanco</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--c-indigena)"></div>Indígena</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--c-afro)"></div>Afroecuatoriano</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--c-negro)"></div>Negro</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--c-mulato)"></div>Mulato</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--c-montubio)"></div>Montubio</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--c-otro)"></div>Otro</div>
+    </div>
+  </div>
+</div>
+
+<footer class="anim anim-7">
+  <p>Fuente: ENEMDU 2014 · INEC Ecuador · Elaboración propia con Stata · Correlación educación–ingreso: r = 0.2951 (p &lt; 0.001)</p>
+  <div class="var-row">
+    <span class="vtag">ingreso_laboral</span>
+    <span class="vtag">escolaridad</span>
+    <span class="vtag">etnia (8 grupos)</span>
+    <span class="vtag">nivel_instruccion</span>
+    <span class="vtag">grupo_ocupacion</span>
+    <span class="vtag">jefe ◐</span>
+    <span class="vtag">sexo ◐</span>
+    <span class="vtag">universitario ◐</span>
+    <span class="vtag">alto_ingreso ◐</span>
+  </div>
+</footer>
+
+<script>
+Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+Chart.defaults.font.size   = 11;
+Chart.defaults.color       = '#9b9b95';
+Chart.defaults.borderColor = '#e8e6e1';
+
+const ETNIAS = ['Mestizo','Blanco','Indígena','Afroecuat.','Negro','Mulato','Montubio','Otro'];
+const CLR    = ['#3b82f6','#94a3b8','#f97316','#7c3aed','#1f2937','#059669','#d97706','#db2777'];
+const CLR_A  = CLR.map(c => c + 'cc');
+
+/* 1. Techo de cristal — % de jefes por etnia (datos reales Stata) */
+new Chart(document.getElementById('cTecho'), {
+  type: 'bar',
+  data: {
+    labels: ETNIAS,
+    datasets: [{
+      data: [1.31, 3.32, 0.46, 0.73, 0.32, 0.22, 0.72, 8.33],
+      backgroundColor: CLR_A,
+      borderColor: CLR,
+      borderWidth: 1.5,
+      borderRadius: 6,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: c => ` ${c.parsed.y.toFixed(2)}% son jefes` },
+                 backgroundColor:'#1c1c1a', padding:10, cornerRadius:8 }
+    },
+    scales: {
+      y: {
+        grid: { color:'#f0efeb' },
+        ticks: { callback: v => v + '%' },
+        title: { display: true, text: '% con cargo directivo', color:'#9b9b95', font:{size:10} }
+      },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+/* 2. Escolaridad de jefes (datos reales Stata) */
+new Chart(document.getElementById('cEsc'), {
+  type: 'bar',
+  data: {
+    labels: ETNIAS,
+    datasets: [{
+      data: [15.38, 15.05, 14.00, 11.60, 14.00, 16.00, 16.43, 16.00],
+      backgroundColor: CLR_A,
+      borderColor: CLR,
+      borderWidth: 1.5,
+      borderRadius: 6,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: c => ` ${c.parsed.y.toFixed(2)} años de escolaridad` },
+                 backgroundColor:'#1c1c1a', padding:10, cornerRadius:8 }
+    },
+    scales: {
+      y: { min: 10, grid: { color:'#f0efeb' },
+           ticks: { callback: v => v + ' a.' },
+           title: { display: true, text: 'Años de escolaridad', color:'#9b9b95', font:{size:10} }
+      },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+/* 3. Valor del título — ordenado de menor a mayor (datos reales Stata) */
+const tOrden  = ['Montubio','Afroecuat.','Mulato','Indígena','Negro','Mestizo','Blanco','Otro'];
+const tColores= ['#d97706','#7c3aed','#059669','#f97316','#1f2937','#3b82f6','#94a3b8','#db2777'];
+new Chart(document.getElementById('cTitulo'), {
+  type: 'bar',
+  data: {
+    labels: tOrden,
+    datasets: [{
+      data: [638, 684, 695, 706, 779, 845, 1198, 1409],
+      backgroundColor: tColores.map(c=>c+'cc'),
+      borderColor: tColores,
+      borderWidth: 1.5,
+      borderRadius: 6,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: c => ` $${c.parsed.x.toLocaleString()} USD / mes` },
+                 backgroundColor:'#1c1c1a', padding:10, cornerRadius:8 }
+    },
+    scales: {
+      x: { grid: { color:'#f0efeb' },
+           ticks: { callback: v => '$'+v },
+           title: { display: true, text: 'Ingreso mensual (USD)', color:'#9b9b95', font:{size:10} }
+      },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+/* 4. Ingreso general por etnia (datos reales Stata) */
+new Chart(document.getElementById('cIngreso'), {
+  type: 'bar',
+  data: {
+    labels: ETNIAS,
+    datasets: [{
+      data: [506, 682, 299, 428, 423, 407, 351, 729],
+      backgroundColor: CLR_A,
+      borderColor: CLR,
+      borderWidth: 1.5,
+      borderRadius: 6,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: c => ` $${c.parsed.y} promedio mensual` },
+                 backgroundColor:'#1c1c1a', padding:10, cornerRadius:8 }
+    },
+    scales: {
+      y: { grid: { color:'#f0efeb' }, ticks: { callback: v => '$'+v } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+/* 5. Variables binarias (donuts) */
+function donut(id, pct, color) {
+  new Chart(document.getElementById(id), {
+    type: 'doughnut',
+    data: {
+      datasets: [{
+        data: [pct, 100-pct],
+        backgroundColor: [color, '#f0efeb'],
+        borderWidth: 0,
+        hoverOffset: 0
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '76%',
+      plugins: { legend:{display:false}, tooltip:{enabled:false} },
+      animation: { duration: 1000, easing: 'easeOutCubic' }
+    }
+  });
+}
+donut('bJefe', 1.20,  '#d4472a');
+donut('bSexo', 63.17, '#2563eb');
+donut('bUniv', 19.36, '#16a34a');
+donut('bAlto', 21.36, '#d97706');
+</script>
+</body>
+</html>
